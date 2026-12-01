@@ -1,20 +1,34 @@
 // Loading the required libraries
 #include "lightSensor.h"
 
+static const char* LightTopicPrefix = "/light";
+static const char* LightStatusTopic = "/status";
+static const char* LightModeTopic = "/mode";
+static const char* LightThesholdTopic = "/threshold";
+static const char* LigthValueTopic = "/value";
+
+static const char* TurnOnMessage = "TurnLightOn";
+static const char* TurnOffMessage = "TurnLightOff";
+static const char* ControlByLightMessage = "ControlByLight";
+
+static const char* LightStatusArmedMessage = "Armed";
+
+static const char* LightControlModeMessages[] = { (char*)"Control by light", (char*)"Light off", (char*)"Light on" };
+
 LightSensor::LightSensor(int lightSensorPin, int threshold, String topicPrefix)
 {
   // Topics
-  baseTopic = topicPrefix + "/light";
-  lightValueTopic = baseTopic + "/value";
-  lightThresholdTopic = baseTopic + "/currentThreshold";
+  baseTopic = topicPrefix + LightTopicPrefix;
+  lightValueTopic = baseTopic + LigthValueTopic;
+  lightThresholdTopic = baseTopic + LightThesholdTopic;
 
   this->isArmed = true;
 
   this->lightPin = lightSensorPin;
   this->lightThreshold = threshold;
   this->lightSensorTime = 300;
-  
-  this->setup();
+
+  this->lightControlMode = LightModeOff;
 }
 
 // The setup function sets your ESP GPIOs to Outputs, starts the serial communication at a baud rate of 115200
@@ -78,6 +92,36 @@ void LightSensor::process(PubSubClient& client)
 
     this->lastLightValue = m;
     this->ReportValue(client);   
+  }
+}
+
+void LightSensor::processMessage(PubSubClient& client, String topic, String messageTemp)
+{
+  if (topic == this->baseTopic) { // "home/garage/esp1/light") {
+    Serial.print(F("NEW MODE ARRIVED..."));
+    if(messageTemp == TurnOnMessage) {
+      lightControlMode = LightModeOn;
+      client.publish(LightStatusTopic, LightStatusArmedMessage);
+      client.publish(LightModeTopic, LightControlModeMessages[lightControlMode]);
+      Serial.print(F("Light control status: LIGHT ON"));
+    } else if(messageTemp == TurnOffMessage) {
+      lightControlMode = LightModeOff;
+      client.publish(LightStatusTopic, LightStatusArmedMessage);
+      client.publish(LightModeTopic, LightControlModeMessages[lightControlMode]);
+      Serial.print(F("Light control status: LIGHT OFF"));
+    } else if(messageTemp == ControlByLightMessage) {
+      lightControlMode = LightModeByLight;
+      client.publish(LightStatusTopic, LightStatusArmedMessage);
+      client.publish(LightModeTopic, LightControlModeMessages[lightControlMode]);
+      Serial.print(F("Light control status: CONTROL BY LIGHT"));
+    }
+  }
+
+  if(topic == LightThesholdTopic) {
+    Serial.print(F("NEW THRESHOLD ARRIVED..."));
+    Serial.print(messageTemp);
+
+    this->SetThreshold(atoi(messageTemp.c_str()));
   }
 }
 

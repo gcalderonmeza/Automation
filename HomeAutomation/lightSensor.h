@@ -3,27 +3,15 @@
 
 #include <PubSubClient.h>
 
+enum LightControlModeEnum { LightModeByLight = 0, LightModeOff = 1, LightModeOn = 2 };
+
 class LightSensor {
   public:
     LightSensor(int lightSensorPin, int threshold, String topicPrefix);
 
     void setup();
     void loop(PubSubClient& client);
-
-    int SetThreshold(int newThreshold);
-    
-    float GetLightValue();
-    bool IsOverThreshold();
-    bool IsOverThreshold(float gap);
-
-    void ReportValue(PubSubClient& client);
-    void ReportThreshold(PubSubClient& client);
-
-    void process(PubSubClient& client);
-
-    void Arm();
-    void Disarm();
-    bool IsArmed();
+    void processMessage(PubSubClient& client, String topic, String messageTemp);
     
   private:
     bool isArmed;
@@ -40,6 +28,23 @@ class LightSensor {
     String baseTopic;
     String lightValueTopic;
     String lightThresholdTopic;
+
+    LightControlModeEnum lightControlMode;
+
+    int SetThreshold(int newThreshold);
+    
+    float GetLightValue();
+    bool IsOverThreshold();
+    bool IsOverThreshold(float gap);
+
+    void Arm();
+    void Disarm();
+    bool IsArmed();
+
+    void ReportValue(PubSubClient& client);
+    void ReportThreshold(PubSubClient& client);
+
+    void process(PubSubClient& client);
 };
 
 #endif
