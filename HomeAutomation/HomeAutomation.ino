@@ -7,9 +7,8 @@
   #error "Unsupported board, add the Wifi library for your board"
 #endif
 
-#ifndef LIGHT_SENSOR
-#define LIGHT_SENSOR
-#endif
+//#define LIGHT_SENSOR
+//#define SWITCH_GROUP
 
 #include "MotionSensor.h"
 #include "TemperatureSensor.h"
@@ -18,8 +17,11 @@
   #include "LightSensor.h"
 #endif
 
-//#include "SwitchGroup.h"
-#include "SimpleTimer.h"
+#if defined(SWITCH_GROUP)
+#include "SwitchGroup.h"
+#endif
+
+//#include "SimpleTimer.h"
 
 #include "SmokeSensor.h"
 // SETUP REQUIRED: Copy networkId.h.example to networkId.h and fill in your
@@ -65,6 +67,13 @@ Smoke smoke(SMOKE_SENSOR_PIN, SMOKE_LED_PIN, SMOKE_BUZZER_PIN, topicPrefix);
 #if defined(LIGHT_SENSOR)
   // Light Sensor: sensor pin, threshold
   LightSensor lightSensor(LIGHT_SENSOR_PIN, 20, topicPrefix);
+#endif
+
+#if defined(SWITCH_GROUP)
+static char* switchMessages[] = { (char*)"010001010001010000000011", (char*)"010001010001010000001100", (char*)"010001010001010000110000", (char*)"010001010001010011000000", (char*)"010001010001011100000000" };
+//static bool toggles[] = {true, false, true, true, false};
+// Initializae the switch group
+SwitchGroup switches(SWITCH_GROUP_PIN, 160, 7, topicPrefix);
 #endif
 
 // Don't change the function below. This functions connects your ESP8266 to your router
@@ -135,11 +144,15 @@ void check_connection() {
 
       // Publish "after reconnection states"
       motion.reportStatus(client);
-      smoke.reportStatus(client);
-
-      // Subscribe or resubscribe to topics
       motion.subscribe(client);
+      
+      smoke.reportStatus(client);
       smoke.subscribe(client);
+
+      #if defined(LIGHT_SENSOR)
+      lightSensor.reportThreshold(client);
+      lightSensor.subscribe(client);
+      #endif
       delay(100);
     } else {
       Serial.print(F("Error: failed, rc="));
@@ -165,6 +178,10 @@ void setup() {
 
   #if defined(LiGHT_SENSOR)
     lightSensor.setup();
+  #endif
+
+  #if defined(SWITCH_GROUP)
+    switches.setup(switchMessages, switchMessages, 5);
   #endif
   
   Serial.begin(115200);
