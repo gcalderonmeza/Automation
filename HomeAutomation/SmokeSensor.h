@@ -13,6 +13,7 @@ class Smoke {
     void loop(PubSubClient& client);
     void reportStatus(PubSubClient& client);
     void processMessage(PubSubClient& client, String topic, String messageTemp);
+    void setSmokeThreshold(uint8_t smokeThreshold);
 
   private:
     // Topics
@@ -46,7 +47,6 @@ class Smoke {
 
     void check(PubSubClient& client);
     void setBlinkTimeInMs(uint16_t blinkTimeInMs);
-    void setSmokeThreshold(uint8_t smokeThreshold);
 
     void startTestMode();
     void blink(boolean blinkStatus);
