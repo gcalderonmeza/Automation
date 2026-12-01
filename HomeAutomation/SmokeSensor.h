@@ -8,20 +8,14 @@ class Smoke {
   public:
     Smoke(uint8_t smokePin, uint8_t smokeLEDPin, uint8_t buzzerPin, String topicPrefix);
 
-    void setBlinkTimeInMs(uint16_t blinkTimeInMs);
-    void setSmokeThreshold(uint8_t smokeThreshold);
-
-    void startTestMode();
-    void processMessage(PubSubClient& client, String topic, String messageTemp);
-    void reportStatus(PubSubClient& client);
-    void blink(boolean blinkStatus);
     void subscribe(PubSubClient& client);
     void setup();
     void loop(PubSubClient& client);
+    void reportStatus(PubSubClient& client);
+    void processMessage(PubSubClient& client, String topic, String messageTemp);
+    void setSmokeThreshold(uint8_t smokeThreshold);
 
   private:
-    void check(PubSubClient& client);
-
     // Topics
     String baseTopic;
     String notificationTopic;
@@ -50,6 +44,12 @@ class Smoke {
     long lastSmokeCheck;
     long lastBlinkCheck;
     long testModeStart;
+
+    void check(PubSubClient& client);
+    void setBlinkTimeInMs(uint16_t blinkTimeInMs);
+
+    void startTestMode();
+    void blink(boolean blinkStatus);
 };
 
 #endif

@@ -12,6 +12,8 @@ class LightSensor {
     void setup();
     void loop(PubSubClient& client);
     void processMessage(PubSubClient& client, String topic, String messageTemp);
+    void subscribe(PubSubClient& client);
+    void reportThreshold(PubSubClient& client);
     
   private:
     bool isArmed;
@@ -42,7 +44,6 @@ class LightSensor {
     bool IsArmed();
 
     void ReportValue(PubSubClient& client);
-    void ReportThreshold(PubSubClient& client);
 
     void process(PubSubClient& client);
 };

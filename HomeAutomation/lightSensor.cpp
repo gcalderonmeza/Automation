@@ -57,6 +57,11 @@ void LightSensor::loop(PubSubClient& client) {
   }  
 }
 
+void LightSensor::subscribe(PubSubClient& client) {
+  client.subscribe(this->baseTopic.c_str()); //"home/garage/esp1/light");
+  client.subscribe(LightThesholdTopic);
+}
+
 void LightSensor::Arm()
 {
   this->isArmed = true;  
@@ -125,7 +130,7 @@ void LightSensor::processMessage(PubSubClient& client, String topic, String mess
   }
 }
 
-void LightSensor::ReportThreshold(PubSubClient& client)
+void LightSensor::reportThreshold(PubSubClient& client)
 {
   if (!this->isArmed)
   {
