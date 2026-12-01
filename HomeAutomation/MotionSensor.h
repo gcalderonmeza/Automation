@@ -14,7 +14,7 @@ class Motion {
     void subscribe(PubSubClient& client);
     void setup();
     void loop(PubSubClient& client);
-    void detectsMovement();
+    void IRAM_ATTR detectsMovement();
 
     boolean armed() { return armMotion; };
     boolean triggered() { return motionTriggered; };

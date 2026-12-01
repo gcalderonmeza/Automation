@@ -157,9 +157,7 @@ void check_connection() {
     } else {
       Serial.print(F("Error: failed, rc="));
       Serial.println(client.state());
-      // Serial.println(" try again in 5 seconds");
-      // Wait 5 seconds before retrying
-      // delay(5000);
+      delay(5000);
     }
   }
   else
@@ -183,7 +181,7 @@ void setup() {
   #if defined(SWITCH_GROUP)
     switches.setup(switchMessages, switchMessages, 5);
   #endif
-  
+
   Serial.begin(115200);
   setup_wifi();
   client.setServer(mqtt_server, 1883);

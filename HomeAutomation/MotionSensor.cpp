@@ -61,7 +61,7 @@ void Motion::subscribe(PubSubClient& client) {
 
 // Checks motion
 // Do not publish anything to MQTT here, it breaks the whole connection
-void Motion::detectsMovement() {
+void IRAM_ATTR Motion::detectsMovement() {
   if (armMotion) {
     if (!motionTriggered) {
       motionFirstTimeTriggered = true;
@@ -73,7 +73,7 @@ void Motion::detectsMovement() {
 
 Motion* signalHandler = NULL;
 
-void memberFunctionWrapper()
+void IRAM_ATTR memberFunctionWrapper()
 {
   signalHandler->detectsMovement();
 }
