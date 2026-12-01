@@ -7,12 +7,20 @@
   #error "Unsupported board, add the Wifi library for your board"
 #endif
 
+#ifndef LIGHT_SENSOR
+#define LIGHT_SENSOR
+#endif
+
 #include "MotionSensor.h"
 #include "TemperatureSensor.h"
-#include "LightSensor.h"
-#include "SwitchGroup.h"
+
+#if defined(LIGHT_SENSOR)
+  #include "LightSensor.h"
+#endif
+
+//#include "SwitchGroup.h"
 #include "SimpleTimer.h"
-#include "LightControlConstants.h"
+
 #include "SmokeSensor.h"
 // SETUP REQUIRED: Copy networkId.h.example to networkId.h and fill in your
 // WiFi SSID, password, and MQTT broker address before compiling.
@@ -27,6 +35,7 @@
   #define SMOKE_LED_PIN          D7  // GPIO13
   #define SMOKE_BUZZER_PIN       D5  // GPIO14
   #define SWITCH_GROUP_PIN       D0  // GPIO16
+  #define LIGHT_SENSOR_PIN       A0
 #elif defined(ARDUINO_XIAO_ESP32S3)
   #define TEMPERATURE_SENSOR_PIN D5  // GPIO6 aka A5
   #define MOTION_SENSOR_PIN      D4  // GPIO5 aka A4
@@ -35,6 +44,7 @@
   #define SMOKE_LED_PIN          D10 // GPIO9
   #define SMOKE_BUZZER_PIN       D8  // GPIO7
   #define SWITCH_GROUP_PIN       D0  // GPIO1 aka A0
+  #define LIGHT_SENSOR_PIN       A2  // 
 #else
   #error "Unsupported architecture — add pin definitions for your board"
 #endif
@@ -51,6 +61,11 @@ Motion motion(MOTION_SENSOR_PIN, MOTION_LED_PIN, topicPrefix);
 
 // Smoke sensor: sensor pin, LED pin, buzzer pin
 Smoke smoke(SMOKE_SENSOR_PIN, SMOKE_LED_PIN, SMOKE_BUZZER_PIN, topicPrefix);
+
+#if defined(LIGHT_SENSOR)
+  // Light Sensor: sensor pin, threshold
+  LightSensor lightSensor(LIGHT_SENSOR_PIN, 20, topicPrefix);
+#endif
 
 // Don't change the function below. This functions connects your ESP8266 to your router
 void setup_wifi() {
@@ -98,6 +113,10 @@ void callback(String topic, byte* message, unsigned int length) {
   motion.processMessage(client, topic, messageTemp);
   smoke.processMessage(client, topic, messageTemp);
 
+  #if defined(LIGHT_SENSOR)
+  lightSensor.processMessage(client, topic, messageTemp);
+  #endif
+
   Serial.println();
 }
 
@@ -143,6 +162,10 @@ void setup() {
   motion.setup();
   dht.setup();
   smoke.setup();
+
+  #if defined(LiGHT_SENSOR)
+    lightSensor.setup();
+  #endif
   
   Serial.begin(115200);
   setup_wifi();
@@ -166,6 +189,10 @@ void loop() {
 
   // Process smoke detection
   smoke.loop(client);
+
+  #if defined(LiGHT_SENSOR)
+    lightSensor.loop(client);
+  #endif
 
   delay(100);
 }
